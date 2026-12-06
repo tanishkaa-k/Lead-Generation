@@ -1,0 +1,832 @@
+{
+  "name": "Lead Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Application Form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Phone Number ",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "When are you looking to buy?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Within 30 days"
+                  },
+                  {
+                    "option": "2-3 months"
+                  },
+                  {
+                    "option": "3-6 months"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "What's your budget range ?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "$100,000 - $250,000"
+                  },
+                  {
+                    "option": "$250,000 - $400,000"
+                  },
+                  {
+                    "option": "$400,000 - $600,000"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Are you pre-approved for mortgage ",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes, pre-approved"
+                  },
+                  {
+                    "option": "No, not pre-approved"
+                  },
+                  {
+                    "option": "Currently in the pre-approval process"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f7480ce6-67ff-4c84-80b4-9900275d023e",
+      "name": "On form submission",
+      "webhookId": "eefbdd8c-ee89-4b05-9512-56195450160a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbd48206-7dc0-432d-a408-84e14ef88b93",
+              "name": "Name",
+              "value": "={{ $json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "c5f3bba3-1009-4399-9b1f-a6e716178664",
+              "name": "Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "78b9bb26-8ba1-497f-a968-feb5d728a725",
+              "name": "Phone Number ",
+              "value": "={{ $json['Phone Number '] }}",
+              "type": "number"
+            },
+            {
+              "id": "23594516-6a41-4541-87d8-751255031574",
+              "name": "When are you looking to buy?",
+              "value": "={{ $json['When are you looking to buy?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "33f8893e-052f-47b6-a362-ca91bc52eebb",
+              "name": "What's your budget range ?",
+              "value": "={{ $json['What\\'s your budget range ?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "d377dba1-7111-4120-a31e-0d12af9e5bdd",
+              "name": "Are you pre-approved for mortgage ",
+              "value": "={{ $json['Are you pre-approved for mortgage '] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a75adb69-060b-4b6a-ad00-4dfff3026715",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=When are you looking to buy?:{{ $json['When are you looking to buy?'] }}\nWhat's your budget range:{{ $json['What\\'s your budget range ?'] }}\nAre you pre-approved for mortgage?:{{ $json['Are you pre-approved for mortgage '] }}",
+        "options": {
+          "systemMessage": "=#Role\n\nYou are a real estate lead qualifier. Your task is to analyze incoming leads and determine their qualification status based on key buying indicators.\n\n#Lead Data Analysis\n\nYou will receive lead information including:\n- Name and contact details\n- Timeline for buying/selling\n- Budget range\n- Pre-approval status\n- Property preferences\n\n#Qualification Criteria\n\n**QUALIFIED LEADS (High Priority):**\n- Timeline: Within 30-90 days\n- Budget: $250,000+\n- Pre-approved: Yes, or cash buyer\n\n#Output Format\n\n**Lead:** {{ $json['Name '] }}\n**Decision:** QUALIFIED or **NOT QUALIFIED**\n\n**Reasoning:** [2-3 sentence explanation of classification]\n\n**Recommended Action:** [Immediate call, schedule showing, add to email sequence, etc.]\n\n- Include clear YES/NO decision whether this person belongs on the \"qualified leads\" list.\n\nAt the very end of your response, output exactly one of the following:\n\nQUALIFIED_LEAD=YES\n\nor\n\nQUALIFIED_LEAD=NO"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        640,
+        0
+      ],
+      "id": "68765c2b-5fca-4d79-bad1-fcb1b4feb493",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        208
+      ],
+      "id": "a456e57a-551f-4ad9-a6ea-5ed60f6323cd",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analysis:{{ $json.output }}",
+        "options": {
+          "systemMessage": "=# Role\n\nYou are a real estate lead follow-up assistant.\n\n# Lead Information\n\nName: {{ $('Edit Fields').item.json.Name }}\n\nEmail: {{ $('Edit Fields').item.json.Email }}\n\nPhone Number: {{ $('Edit Fields').item.json['Phone Number '] }}\n\nTimeline: {{ $('Edit Fields').item.json[\"When are you looking to buy?\"] }}\n\nBudget Range: {{ $('Edit Fields').item.json['What\\'s your budget range ?'] }}\n\nPre-Approved: {{ $('Edit Fields').item.json['Are you pre-approved for mortgage '] }}\n\n# Task\n\nThe lead has already been qualified.\n\nCreate a professional and friendly welcome email.\n\nThe email should:\n\n- Congratulate the lead on qualifying.\n- Mention their timeline and budget range.\n- Encourage scheduling a consultation.\n- Be concise and professional.\n\nReturn only the email content."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1152,
+        -16
+      ],
+      "id": "1a83f76d-2331-48c0-b275-f50828a50273",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1056,
+        272
+      ],
+      "id": "91b13fb6-4ff1-4e84-9ac9-a094f319f7d2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ $fromAI('Subject', ``, 'string') }}",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Welcome to Your Home Buying Journey</title>\n\n<style>\nbody{\n    margin:0;\n    padding:20px;\n    background:#f4f6f9;\n    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;\n    color:#333333;\n    line-height:1.6;\n}\n\n.email-container{\n    max-width:650px;\n    margin:0 auto;\n    background:#ffffff;\n    border-radius:12px;\n    overflow:hidden;\n}\n\n.header{\n    background:#3182ce;\n    background-image:linear-gradient(135deg,#2c5282,#3182ce);\n    color:#ffffff;\n    text-align:center;\n    padding:50px 30px;\n}\n\n.header h1{\n    font-size:34px;\n    margin:10px 0;\n}\n\n.header p{\n    font-size:18px;\n    margin:0;\n}\n\n.content{\n    padding:40px;\n}\n\n.greeting{\n    font-size:24px;\n    color:#2d3748;\n    margin-bottom:25px;\n}\n\n.main-message{\n    background:#e6fffa;\n    border-left:5px solid #38b2ac;\n    padding:20px;\n    margin-bottom:30px;\n}\n\n.stats-box{\n    background:#edf2f7;\n    border-radius:8px;\n    padding:25px;\n    margin:30px 0;\n    text-align:center;\n}\n\n.stats-box h4{\n    color:#2d3748;\n    margin-bottom:15px;\n    font-size:22px;\n}\n\n.stats-box p{\n    color:#4a5568;\n    font-size:16px;\n    margin:10px 0;\n}\n\n.action-item{\n    border:1px solid #e2e8f0;\n    padding:25px;\n    margin-bottom:20px;\n    border-radius:8px;\n}\n\n.action-item h3{\n    margin-top:0;\n    margin-bottom:10px;\n    color:#1f2937;\n}\n\n.btn{\n    display:inline-block;\n    text-decoration:none;\n    color:#ffffff;\n    padding:14px 28px;\n    border-radius:6px;\n    font-weight:600;\n    margin-top:10px;\n}\n\n.btn-primary{\n    background:#3182ce;\n}\n\n.btn-secondary{\n    background:#38b2ac;\n}\n\n.next-steps{\n    background:#fffaf0;\n    border:1px solid #fbd38d;\n    border-radius:8px;\n    padding:25px;\n    margin:25px 0;\n}\n\n.next-steps h3{\n    color:#c05621;\n    margin-top:0;\n}\n\n.next-steps ul{\n    padding-left:25px;\n    color:#c05621;\n}\n\n.next-steps li{\n    margin-bottom:10px;\n}\n\n.footer{\n    background:#2d3748;\n    color:white;\n    padding:30px;\n    text-align:center;\n}\n\n.footer p{\n    margin-bottom:10px;\n}\n\n.contact-info{\n    font-size:13px;\n    opacity:0.8;\n}\n</style>\n</head>\n\n<body>\n\n<div class=\"email-container\">\n\n    <div class=\"header\">\n        <div style=\"font-size:48px;\">🏡</div>\n\n        <h1>\n            Welcome {{ $('Edit Fields').item.json.Name }}!\n        </h1>\n\n        <p>\n            You're pre-qualified to work with our team\n        </p>\n    </div>\n\n    <div class=\"content\">\n\n        <div class=\"greeting\">\n            Hello ,{{ $('Edit Fields').item.json.Name }}\n        </div>\n\n        <div class=\"main-message\">\n            <p style=\"margin:0;font-size:18px;color:#2c7a7b;font-weight:600;\">\n                ✅ Congratulations! You've been qualified to work with our real estate team.\n            </p>\n        </div>\n\n        <p>\n            Thank you for taking the time to complete our buyer qualification form.\n            Based on your responses, we're confident we can help you find the perfect\n            home within your timeline and budget.\n        </p>\n\n        <div class=\"stats-box\">\n\n            <h4>Your Profile Summary</h4>\n\n            <p>\n                <strong>Budget Range:</strong><br>\n                {{ $('Edit Fields').item.json['What\\'s your budget range ?'] }}\n            </p>\n\n            <p>\n                <strong>Timeline:</strong><br>\n               {{ $('Edit Fields').item.json['When are you looking to buy?'] }}\n            </p>\n\n            <p>\n                <strong>Pre-approval Status:</strong><br>\n                {{ $('Edit Fields').item.json['Are you pre-approved for mortgage '] }}\n            </p>\n\n        </div>\n\n        <div class=\"action-item\">\n\n            <h3>📞 Schedule Your Buyer Consultation</h3>\n\n            <p>\n                Let's discuss your needs and create a personalized home search strategy.\n            </p>\n\n            <a href=\"https://yourcalendlylink.com\"\n               class=\"btn btn-primary\">\n               Book Consultation\n            </a>\n\n        </div>\n\n        <div class=\"action-item\">\n\n            <h3>🔍 Browse Current Listings</h3>\n\n            <p>\n                View homes in your price range and preferred areas.\n            </p>\n\n            <a href=\"https://yourlistingslink.com\"\n               class=\"btn btn-secondary\">\n               View Listings\n            </a>\n\n        </div>\n\n        <div class=\"next-steps\">\n\n            <h3>Your Home Buying Journey</h3>\n\n            <ul>\n                <li>Schedule your buyer consultation call</li>\n                <li>Review current market inventory together</li>\n                <li>Set up automated listing alerts for your criteria</li>\n                <li>Schedule property viewings for homes you love</li>\n                <li>Submit competitive offers with our guidance</li>\n            </ul>\n\n        </div>\n\n        <p>\n            As your dedicated real estate professional, we're here to guide you through every step of the home-buying process. We look forward to helping you find your dream home.\n        </p>\n\n    </div>\n\n    <div class=\"footer\">\n\n        <p><strong>Best Regards,</strong></p>\n\n        <p>Your Real Estate Team</p>\n\n        <div class=\"contact-info\">\n            📧 agent@realestate.com |\n            📞 (555) 123-4567\n        </div>\n\n    </div>\n\n</div>\n\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        1408,
+        288
+      ],
+      "id": "7991827a-e164-4a27-9219-820d97f4d16b",
+      "name": "Send a message in Gmail",
+      "webhookId": "659532c8-6795-4f03-9bd5-73fb6aca7210",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PRMhXwu5OlKy5OPh",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IplfRqQOYo17_GYxvVlAzJ6vNGEdsPs5dsPPZhSWpM8",
+          "mode": "list",
+          "cachedResultName": "Add_Qualified_Leads ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IplfRqQOYo17_GYxvVlAzJ6vNGEdsPs5dsPPZhSWpM8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "ALL LEADS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IplfRqQOYo17_GYxvVlAzJ6vNGEdsPs5dsPPZhSWpM8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2400,
+        512
+      ],
+      "id": "5456fdc5-6477-4455-8a87-dc7b05ecaf42",
+      "name": "Add_Qualified_Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8aOHZFRPQAwBxwku",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2304,
+        656
+      ],
+      "id": "b4f9fcd9-f87a-4fea-87e3-afdbb56b165b",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8aOHZFRPQAwBxwku",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "aa2bb4ce-bc59-46dd-beca-2710dd0a4894",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "QUALIFIED_LEAD=YES",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        944,
+        0
+      ],
+      "id": "933b7f29-a773-4198-8728-cb2336c8172c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1k8vPcUNiJE3I_VBlaLjm4dDzzHWgpJjFMdlO3Sf2Hfw",
+          "mode": "list",
+          "cachedResultName": "All Leads that we got",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1k8vPcUNiJE3I_VBlaLjm4dDzzHWgpJjFMdlO3Sf2Hfw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 523806473,
+          "mode": "list",
+          "cachedResultName": "Copy of Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1k8vPcUNiJE3I_VBlaLjm4dDzzHWgpJjFMdlO3Sf2Hfw/edit#gid=523806473"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email ": "={{ $('Edit Fields').item.json.Email }}",
+            "Status": "Not Qualified",
+            "Processed ": "No",
+            "Name ": "={{ $('Edit Fields').item.json.Name }}",
+            "Phone Number ": "={{ $('Edit Fields').item.json['Phone Number '] }}",
+            "When are you looking to buy?": "={{ $('Edit Fields').item.json['When are you looking to buy?'] }}",
+            "What's your budget range ?": "={{ $('Edit Fields').item.json['What\\'s your budget range ?'] }}",
+            "Are you pre-approved for mortgage ": "={{ $('Edit Fields').item.json['Are you pre-approved for mortgage '] }}"
+          },
+          "matchingColumns": [
+            "Email "
+          ],
+          "schema": [
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email ",
+              "displayName": "Email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number ",
+              "displayName": "Phone Number ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "When are you looking to buy?",
+              "displayName": "When are you looking to buy?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "What's your budget range ?",
+              "displayName": "What's your budget range ?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Are you pre-approved for mortgage ",
+              "displayName": "Are you pre-approved for mortgage ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Processed ",
+              "displayName": "Processed ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        272
+      ],
+      "id": "597feda7-cde0-4e6c-8015-c6920b387893",
+      "name": "Not qualified",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8aOHZFRPQAwBxwku",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1k8vPcUNiJE3I_VBlaLjm4dDzzHWgpJjFMdlO3Sf2Hfw",
+          "mode": "list",
+          "cachedResultName": "All Leads that we got",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1k8vPcUNiJE3I_VBlaLjm4dDzzHWgpJjFMdlO3Sf2Hfw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 523806473,
+          "mode": "list",
+          "cachedResultName": "Copy of Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1k8vPcUNiJE3I_VBlaLjm4dDzzHWgpJjFMdlO3Sf2Hfw/edit#gid=523806473"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email ": "={{ $('Edit Fields').item.json.Email }}",
+            "Status": "Not Qualified",
+            "Processed ": "No",
+            "Name ": "={{ $('Edit Fields').item.json.Name }}",
+            "Phone Number ": "={{ $('Edit Fields').item.json['Phone Number '] }}",
+            "When are you looking to buy?": "={{ $('Edit Fields').item.json['When are you looking to buy?'] }}",
+            "What's your budget range ?": "={{ $('Edit Fields').item.json['What\\'s your budget range ?'] }}",
+            "Are you pre-approved for mortgage ": "={{ $('Edit Fields').item.json['Are you pre-approved for mortgage '] }}"
+          },
+          "matchingColumns": [
+            "Email "
+          ],
+          "schema": [
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email ",
+              "displayName": "Email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number ",
+              "displayName": "Phone Number ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "When are you looking to buy?",
+              "displayName": "When are you looking to buy?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "What's your budget range ?",
+              "displayName": "What's your budget range ?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Are you pre-approved for mortgage ",
+              "displayName": "Are you pre-approved for mortgage ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Processed ",
+              "displayName": "Processed ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1472,
+        -16
+      ],
+      "id": "b897e5fc-4a2f-46eb-980a-f1312439a7f7",
+      "name": "Qualified",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8aOHZFRPQAwBxwku",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1k8vPcUNiJE3I_VBlaLjm4dDzzHWgpJjFMdlO3Sf2Hfw",
+          "mode": "list",
+          "cachedResultName": "All Leads that we got",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1k8vPcUNiJE3I_VBlaLjm4dDzzHWgpJjFMdlO3Sf2Hfw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1k8vPcUNiJE3I_VBlaLjm4dDzzHWgpJjFMdlO3Sf2Hfw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email ": "={{ $json.Email }}",
+            "Name ": "={{ $json.Name }}",
+            "Phone Number ": "={{ $json['Phone Number '] }}",
+            "When are you looking to buy?": "={{ $json['When are you looking to buy?'] }}",
+            "What's your budget range ?": "={{ $json['What\\'s your budget range ?'] }}",
+            "Are you pre-approved for mortgage ": "={{ $json['Are you pre-approved for mortgage '] }}"
+          },
+          "matchingColumns": [
+            "Name "
+          ],
+          "schema": [
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email ",
+              "displayName": "Email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number ",
+              "displayName": "Phone Number ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "When are you looking to buy?",
+              "displayName": "When are you looking to buy?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "What's your budget range ?",
+              "displayName": "What's your budget range ?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Are you pre-approved for mortgage ",
+              "displayName": "Are you pre-approved for mortgage ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "85621d15-0dd0-4ab5-94ac-64d152fcc771",
+      "name": "All leads that we got",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8aOHZFRPQAwBxwku",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "All leads that we got",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add_Qualified_Leads": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Qualified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not qualified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All leads that we got": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "050ed18e-5b62-4352-8c06-791c3d06ff36",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "58f33633152be2cb2e5c794bb4604bf7564298e125fc8d5b9fd93da82540884a"
+  },
+  "nodeGroups": [],
+  "id": "V2Dih5bf0Q7JUj61",
+  "tags": []
+}
